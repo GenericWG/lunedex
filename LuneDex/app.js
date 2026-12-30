@@ -314,7 +314,7 @@ document.addEventListener('change',e=>{if(['dark','forms','quiet'].includes(e.ta
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
 // Browser-only saves and account saves have separate keys. Never put a session in a backup.
 const loginKey='lunedex.session.db1'
-const server='',publishableKey=''
+const server='https://awmgieflhyvgjvvedgga.supabase.co',publishableKey='sb_publishable_gP_nudHofXLQxrhS5Y3QZw_PmPyM66-'
 let session=null,revision=0,dirty=false,conflict=null,expired=false,syncMessage='',busy=false,retryTimer,linking=false
 function loadState(){
  try{

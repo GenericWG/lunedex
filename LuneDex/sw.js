@@ -1,5 +1,5 @@
-const cacheName='lunedex-assets-3'
-const files=['./','index.html','style.css?v=3','dex.js','app.js?v=3','sky.svg','icon.svg','touch.png','manifest.webmanifest','gengar.png','clefairy.png','13.png','25.png','151.png','196.png','197.png']
+const cacheName='lunedex-assets-4'
+const files=['./','index.html','style.css?v=3','dex.js','app.js?v=4','sky.svg','icon.svg','touch.png','manifest.webmanifest','gengar.png','clefairy.png','13.png','25.png','151.png','196.png','197.png']
 self.addEventListener('install',e=>e.waitUntil(caches.open(cacheName).then(c=>c.addAll(files)).then(()=>self.skipWaiting())))
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()))
 self.addEventListener('fetch',event=>{
