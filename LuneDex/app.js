@@ -17,8 +17,8 @@ const types=Object.keys(palette).sort(),regions=['Kanto','Johto','Hoenn','Sinnoh
 const colour=t=>{let [a,b,c]=palette[t].split(' ');return 'style="--tint:#'+a+';--tag:#'+b+';--tc:#'+c+'"'}
 const tags=t=>'<div class="tags">'+t.map(x=>'<span class="tag" '+colour(x)+'>'+x+'</span>').join('')+'</div>'
 const formOf=r=>variants[r.n]?.find(f=>f[1]===r.form), typing=r=>formOf(r)?.[2]||dex[r.n][1],nm=r=>dex[r.n][0]+(r.form?' · '+esc(r.form):''),fmt=n=>n.toLocaleString('en-GB'),num=n=>'#'+String(n).padStart(4,'0')
-const base='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/',local=n=>n<=25||[133,151,196,197,700].includes(n)
-function imageUrl(n){return local(n)?n+([13,25,151,196,197].includes(n)?'.png':'.jpg'):base+'other/official-artwork/shiny/'+n+'.png'}
+const base='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/',local=n=>[13,25,151,196,197].includes(n)
+function imageUrl(n){return local(n)?n+'.png':base+'other/official-artwork/shiny/'+n+'.png'}
 function art(r){const n=formOf(r)?.[0]||r.n;return '<div class="art"><img loading="lazy" alt="Shiny '+esc(dex[r.n][0])+'" data-n="'+n+'" src="'+imageUrl(n)+'"></div>'}
 document.addEventListener('error',e=>{let i=e.target;if(i.tagName!=='IMG'||!i.dataset.n)return;if(!i.dataset.tried){i.dataset.tried=1;i.src=base+'shiny/'+i.dataset.n+'.png'}else i.outerHTML=I('collection')},true)
 const today=()=>{let d=new Date();return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -131,7 +131,7 @@ if(message)toast(message);return true}
 window.addEventListener('storage',e=>{if(e.key===key||e.key===loginKey||!e.key)location.reload()})
 const pages={dex:'Pokédex',hunts:'Hunts',collection:'Collection',wishlist:'Wishlist',badges:'Badges'}
 const avatar=()=>'<span class="avatar"><img src="'+imageUrl(state.avatar)+'" alt="" data-n="'+state.avatar+'"></span>'
-const hero=(title,info,btn='')=>'<section class="hero"><div class="moon"></div><img class="mew" src="151.png" alt="Shiny Mew">'+I('star','spark')+I('star','spark two')+'<h1>'+title+'</h1>'+info+'<div class="actions">'+btn+'</div></section>'
+const hero=(title,info,btn='')=>'<section class="hero"><div class="moon"></div><span class="duo" role="img" aria-label="Gengar and Clefairy"><img class="gengar" src="gengar.png" alt=""><img class="clefairy" src="clefairy.png" alt=""><span>♥</span></span>'+I('star','spark')+I('star','spark two')+'<h1>'+title+'</h1>'+info+'<div class="actions">'+btn+'</div></section>'
 const log=B('pick caught','Log shiny','plus','btn primary'),start=B('pick hunts','New hunt','hunts','btn'),wish=B('pick wish','Add to wishlist','plus','btn primary')
 const tabs=(arr,s,a)=>'<div class="tabs">'+arr.map(x=>B(a+' '+x,x,'',x===s?'on':'')).join('')+'</div>'
 function go(p){page=p;q='';limit=60;filters={};group='All';statusFilter='All';dialog.close();render();window.scrollTo(0,0)}
@@ -156,7 +156,7 @@ html+='<div class="tools"><label class="search">'+I('search')+'<input id="query"
 main.innerHTML=syncStrip()+(unsafe?'<div class="panel red">Storage unavailable or save unreadable. Use Profile to restore a backup.</div>':'')+html
 if($('#list'))results()
 }
-function empty(t,s,b){return '<div class="panel empty"><img alt="" src="133.jpg"><h2>'+t+'</h2><p class="muted">'+s+'</p>'+b+'</div>'}
+function empty(t,s,b){return '<div class="panel empty"><img alt="" data-n="133" src="'+imageUrl(133)+'"><h2>'+t+'</h2><p class="muted">'+s+'</p>'+b+'</div>'}
 function matches(n,query){let a=query.toLowerCase().trim().replace(/^#/,'');return !a||dex[n][0].toLowerCase().includes(a)||String(n)===String(+a)}
 function results(){
 let isDex=page==='dex',caught=new Set(state.caught.map(x=>x.n)),a=isDex?all.map(n=>({n,form:''})):page==='collection'?[...state.caught]:[...state.wish]
@@ -265,7 +265,7 @@ switch(a){
 case 'titles':titlePicker();break
 case 'equip':state.titleId=decodeURIComponent(x||'');dialog.close();save('Title updated');render();break
 case 'rename':{const item=get('caught');showForm('Nickname · '+esc(dex[item.n][0]),field('nickname','Nickname',item.nickname,'text','maxlength="60"'),'Save nickname',d=>{item.nickname=d.nickname.trim();dialog.close();save('Nickname saved',true);render()});break}
-case 'server':configure();break
+
 case 'signup':signIn(true);break
 case 'signin':signIn();break
 case 'logout':logout();break
@@ -313,13 +313,11 @@ document.addEventListener('input',e=>{if(e.target.id==='query'){q=e.target.value
 document.addEventListener('change',e=>{if(['dark','forms','quiet'].includes(e.target.id)){state[e.target.id]=e.target.checked;save();render()}})
 dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()})
 // Browser-only saves and account saves have separate keys. Never put a session in a backup.
-const loginKey='lunedex.session.1',serverKey='lunedex.server.1',defaultServer=''
-const validServer=s=>/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(s)
-let session=null,server=defaultServer,revision=0,dirty=false,conflict=null,expired=false,syncMessage='',busy=false,retryTimer,popup,linking=false
+const loginKey='lunedex.session.db1'
+const server='',publishableKey=''
+let session=null,revision=0,dirty=false,conflict=null,expired=false,syncMessage='',busy=false,retryTimer,linking=false
 function loadState(){
  try{
- server=localStorage.getItem(serverKey)||defaultServer
- if(!validServer(server))server=''
  const s=JSON.parse(localStorage.getItem(loginKey)||'null')
  if(server&&s?.server===server&&/^[a-f0-9]{64}$/.test(s.token)&&/^[a-z0-9_]{3,24}$/.test(s.user)){
  session=s;key=loginKey+'.cache'
@@ -358,42 +356,36 @@ function syncStrip(){return session?'<div id="syncState" role="status">'+syncTex
 function accountPanel(){
  return '<section class="panel stack account"><h2>'+(session?'@'+esc(session.user):'Account')+'</h2>'+
  (session?'<p>Changes sync across devices. You can keep tracking while offline.</p><div class="actions">'+B('sync','Sync now','load','btn primary')+B('logout','Sign out')+'</div>':
- '<p>Use your collection on another device with a username and password. Your browser save stays separate.</p><div class="actions">'+
- (server?B('signin','Sign in','','btn primary')+B('signup','Create account'):'')+B('server',server?'Change server':'Connect account server','load')+'</div>')+'</section>'
-}
-function configure(){
- showForm('Connect account server','<p>Paste the address of your own LuneDex Worker. Use the same address on every device.</p>'+field('server','Worker URL',server,'url','required placeholder="https://lunedex-sync.example.workers.dev"')+'<small>Use only a server you trust. It handles sign-in and stores your saves.</small>','Connect',data=>{
- const url=data.server.trim().toLowerCase().replace(/\/$/,'')
- if(!validServer(url))return toast('Enter the HTTPS workers.dev address.')
- localStorage.setItem(serverKey,url);server=url;dialog.close();render();toast('Server saved. Choose Sign in or Create account.')
- })
+ (server?'<p>Use your collection on any device. Your browser save stays separate.</p><div class="actions">'+B('signin','Sign in','','btn primary')+B('signup','Create account')+'</div>':'<p>Saved in this browser. Account sync is awaiting database setup.</p>'))+'</section>'
 }
 async function call(path,auth,method='GET',body){
- const res=await fetch((auth?.server||server)+path,{method,cache:'no-store',redirect:'error',credentials:'omit',headers:{...(auth?{Authorization:'Bearer '+auth.token}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)})
+ const op=path==='/save'?(method==='PUT'?'write':'read'):path.slice(1)
+ const res=await fetch(server+'/rest/v1/rpc/lunedex_sync',{method:'POST',cache:'no-store',redirect:'error',credentials:'omit',headers:{apikey:publishableKey,'Content-Type':'application/json'},body:JSON.stringify({op,payload:{...body,token:auth?.token}}),keepalive:op==='logout',signal:AbortSignal.timeout(18000)})
+ if(!res.ok)throw Error('Sync unavailable')
  const value=await res.json()
- if(!res.ok)throw Object.assign(Error(value.error||'Unable to sync'),{status:res.status})
+ if(value.error)throw Object.assign(Error(value.error),{status:value.status||400})
  return value
 }
 function signIn(register=false){
- if(!server)return configure()
+ if(!server||linking)return
  if(unsafe)return toast('Restore or export your browser save first.')
- showForm('Connect to LuneDex','<p>Complete sign-in in the new tab. If it stays open, copy the one-time code back here.</p>'+field('code','One-time code','','text','required maxlength="64" autocomplete="off"')+B(register?'signup':'signin','Reopen sign-in','','plain'),'Use code',d=>link(d.code.trim()))
- popup=window.open(server+(register?'/?register':'/'),'_blank')
+ const label=register?'Create account':'Sign in'
+ showForm(label,field('user','Username',session?.user||'','text','required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocapitalize="none" autocomplete="username" autocorrect="off" '+(session?'readonly':''))+
+ field('password','Password','','password','required minlength="8" maxlength="72" autocomplete="'+(register?'new':'current')+'-password"')+
+ (register?'<small>Use letters, numbers or underscores for your username. Use a unique password of at least 8 characters. There’s no email reset.</small>':''),label,d=>link(d,register))
 }
-window.addEventListener('message',e=>{
- if(popup&&e.source===popup&&e.origin===server&&dialog.open&&e.data?.lunedex)link(e.data.lunedex)
-})
-async function link(code){
- if(linking||typeof code!=='string'||!/^[a-f0-9]{64}$/.test(code))return
+async function link(d,register){
+ if(linking)return
  linking=true
+ const form=$('dialog form'),button=form.querySelector('[type=submit]')||form.querySelector('button')
+ if(button)button.disabled=true
  try{
- const s={...await call('/exchange',null,'POST',{code}),server}
+ const s={...await call(register?'/signup':'/signin',null,'POST',d),server}
  if(!/^[a-z0-9_]{3,24}$/.test(s.user)||!/^[a-f0-9]{64}$/.test(s.token))throw Error('Invalid server response.')
  if(session&&session.user!==s.user)throw Error('Sign in as '+session.user+' to sync pending changes.')
  const remote=await call('/save',s)
  if(remote.data)validate(remote.data)
- if(!dialog.open)return
- popup?.postMessage('linked',server);popup=null
+ if(!dialog.open||!form.isConnected)return
  if(session){
  localStorage.setItem(loginKey,JSON.stringify(s));session=s;expired=false;dialog.close();go('profile');sync();return
  }
@@ -405,8 +397,8 @@ async function link(code){
  $('#migrate').onclick=()=>attach(s,{...structuredClone(state),user:state.user==='Trainer'?s.user:state.user},0,true)
  $('#blank').onclick=()=>attach(s,{...structuredClone(zero),user:s.user},0,true)
  }
- }catch(e){toast(e.status?e.message:'Could not connect. Check the server and sign in again.')}
- finally{linking=false}
+ }catch(e){toast(e.status?e.message:'Could not connect. Check your connection and try signing in.')}
+ finally{linking=false;if(button)button.disabled=false}
 }
 function attach(s,data,rev,pending){
  try{
@@ -468,7 +460,7 @@ function disconnect(){
  if(!session||busy)return
  const s=session
  clearTimeout(retryTimer);session=null;localStorage.removeItem(loginKey);localStorage.removeItem(loginKey+'.cache')
- fetch(s.server+'/logout',{method:'POST',keepalive:true,headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'}}).catch(()=>{})
+ call('/logout',s).catch(()=>{})
  location.reload()
 }
 window.addEventListener('online',()=>sync())
