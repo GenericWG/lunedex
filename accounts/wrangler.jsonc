@@ -1,0 +1,11 @@
+{
+  "name": "lunedex-sync",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB"
+    }
+  ]
+}

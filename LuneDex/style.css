@@ -11,3 +11,53 @@ dialog{width:min(500px,94%);padding:0;border:0;border-radius:25px;background:var
 @media(max-width:610px){.cols{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.entry{padding-top:26px}.art{height:110px}.hero{background-size:163% 100%;background-position:44% center}.mew{width:34%;left:64%;top:12%}.moon{top:19%;width:28%}.spark{left:59%}.progress{width:58%}.hero .actions{z-index:1}.hero .btn{padding:9px 12px}.tools .btn{font-size:14px}.pair{gap:10px}.tabs button{font-size:14px}.detail .art{height:135px}#sheet{padding:18px}.profile h1{font-size:26px}.stat strong{font-size:24px}.hero .row .extra{display:none}.stat small{font-size:13px}.hero p{max-width:61%}.profile>div{max-width:calc(100% - 85px)}}
 @media(max-width:375px){.hero{padding:16px 12px}.hero .btn{font-size:13px;padding:9px}.bar #user svg{display:none}.tag{font-size:12px;padding:3px 6px}.progress .row{font-size:12px}.spark{display:none}.name{font-size:15px}.grid{gap:8px}.tabs button{font-size:13px}.tools .btn span{display:none}}
 body.dark{--bg:#211e33;--ink:#f0ecff;--paper:#302b45;--soft:#cbc4e5;--light:#494064;--purple:#c4afff;--line:#48425d;color-scheme:dark}.dark .tile,.dark .hunt,.dark .detail{background:linear-gradient(color-mix(in srgb,var(--tint) 38%,#41395a),var(--paper))}.dark .art img,.dark .empty img{mix-blend-mode:normal;background:#ffffffed;border-radius:22px;max-width:88%}.dark .tabs{background:#3a3351}.dark .red{color:#ff92ae}.dark .number svg{color:#91efcf}
+
+[hidden],#file{display:none!important}
+header{position:sticky;top:0;z-index:6;box-shadow:0 2px 15px #5e428007}
+.identity{display:grid;justify-items:start;line-height:1.3;text-align:left}
+.identity small,.identity b{white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#user .identity b{display:block}
+.identity small,.reward,.titleChoice{color:var(--purple)}
+.identity small{font-size:13px}
+.reward{display:block;margin-top:4px;font-weight:650}
+.tile.owned{border:2px solid #eeb759;box-shadow:inset 0 0 0 3px #fff8df,0 3px 11px #c9953830;background:radial-gradient(ellipse at 50% 45%,#fffef6 5%,transparent 62%),linear-gradient(140deg,#fff0be,var(--tint) 54%,#fff2c9)}
+.owned .art:before,.owned .art:after{position:absolute;content:"✦";color:#eaa328;top:18%;left:9%;font-size:22px;text-shadow:0 0 4px #fff}
+.owned .art:after{top:54%;left:auto;right:10%;font-size:16px}
+.owned .entry{padding:23px 4px 16px}
+.owned .art{height:93px}
+.caughtMark{display:inline-flex;align-items:center;justify-content:center;border-radius:16px;gap:3px;background:#ffe199;border:1px solid #edc15a;padding:1px 8px;color:#66400d;font-weight:750;font-size:12px;line-height:17px}
+.caughtMark svg{width:14px;height:14px;stroke-width:3}
+.missing .art img{filter:saturate(.56);opacity:.79}
+.owned .number,.owned .wish{color:#695738}
+.dark .tile.owned{background:linear-gradient(140deg,#6a5261,#41365d 60%,#6b543d);box-shadow:inset 0 0 0 3px #715570}
+.dark .owned .number,.dark .owned .wish{color:#ffe49e}
+.dark .owned .art:before,.dark .owned .art:after{z-index:2}
+.species,.entry .name,.entry small{max-width:98%;overflow-wrap:anywhere}
+.celebration{position:fixed;inset:0;pointer-events:none;z-index:10;overflow:hidden}
+.celebration i{position:absolute;left:50%;top:43%;color:#ffbd52;font:28px system-ui;animation:burst 1s both;--spin:calc(25.71deg * var(--i))}
+.celebration i:nth-child(even){color:#ab84fd}
+@keyframes burst{0%{transform:rotate(var(--spin)) translateY(-20px) scale(0)}28%{opacity:1}100%{transform:rotate(var(--spin)) translateY(-36vmin) scale(1.2);opacity:0}}
+#syncState:not(:empty){color:var(--purple);font-size:14px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.account{overflow-wrap:anywhere}.account p{font-size:15px}.account a{color:var(--purple)}
+@media(max-width:1100px){.identity small,#user .identity b{max-width:108px}nav button{padding:9px 7px}}
+@media(min-width:761px) and (max-width:950px){.bar .logo{font-size:21px}.bar .logo img{width:30px}.identity small,#user .identity b{max-width:82px}nav button{font-size:13px;padding:8px 5px;gap:4px}}
+@media(max-width:760px){.identity small,#user .identity b{max-width:36vw}.identity small{font-size:12px}#user{gap:6px}.bar{height:64px}.owned .art{height:76px}.profile .btn{width:100%}.titleChoice{min-height:40px;padding:4px 0}.badge{padding:16px}.badge div{min-width:0}}
+@media(max-width:610px){
+ .wrap{width:95%}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .tile{border-radius:15px}.tile .entry{padding:29px 2px 10px;gap:3px;min-height:100%;justify-content:flex-start}
+ .tile.owned .entry{padding:28px 1px 9px}
+ .tile .number{top:10px;left:8px;font-size:12px}.tile.owned .number{left:7px;top:9px}
+ .tile .wish{width:40px;height:40px;right:0;top:0}.tile .wish svg{width:18px}
+ .tile .art{height:clamp(76px,21vw,105px);margin:1px 0}
+ .tile.owned .art{height:calc(clamp(76px,21vw,105px) - 21px)}
+ .tile .name{font-size:clamp(12px,3.4vw,16px);line-height:1.24;letter-spacing:-.25px}
+ .tile .tag{font-size:clamp(10px,2.75vw,12px);padding:2px 4px;letter-spacing:-.2px}
+ .tile .tags{gap:2px;margin-top:auto;padding-top:3px}
+ .tile .caughtMark{font-size:11px;padding:0 6px}
+ .owned .art:before,.owned .art:after{font-size:13px;left:4%}
+ .owned .art:after{left:auto;right:6%}
+ .tile small{font-size:12px}
+ .pair>label{min-width:0}.pair input{max-width:100%;padding:10px 7px;min-width:0;appearance:none}
+ .pair input[type=date],.pair input[type=time]{display:flex;align-items:center}
+}
+@media(max-width:360px){.grid{gap:5px}.tile .wish{width:36px}.tile .tag{padding:2px 3px}.bar .logo{font-size:20px}.hero h1{font-size:21px}}
